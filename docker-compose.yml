@@ -1,0 +1,22 @@
+version: "3.8"
+
+services:
+  llm-service:
+    build: .
+    container_name: sms-spam-llm
+    ports:
+      - "8000:8000"    # FastAPI
+      - "11434:11434"  # Ollama HTTP API
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+
+volumes:
+  ollama_models:
+    driver: local
